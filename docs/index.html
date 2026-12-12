@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroRacer — 神經演化自駕賽車實驗室</title>
+  <meta name="description" content="以 uv Python + NumPy + pygame-ce 打造的 2D 自駕賽車神經演化實驗室，完整移植 NeuroMario 的連線遮罩拓撲演化架構。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>NEURORACER</span>
+        <span class="tag-v">v0.1</span>
+      </div>
+      <div class="nav-links">
+        <a href="#demo">網頁試玩</a>
+        <a href="#modes">三介面截圖</a>
+        <a href="#benchmark">實驗數據</a>
+        <a href="#architecture">演算法架構</a>
+        <a href="#quickstart">快速安裝</a>
+        <a id="repo-link" href="https://github.com/Hhl9999/NeuroRacer" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-kicker">NEUROEVOLUTION · PYTHON + UV + PYGAME</div>
+      <h1>NeuroRacer<br />2D 自駕賽車神經演化實驗室</h1>
+      <p>
+        完整移植 <strong>NeuroMario</strong> 的神經演化演算法架構（含逐連線開關遮罩的權重＋拓撲共同演化），
+        應用於高難度路障自駕賽車。提供<strong>單人試玩、AI 神經演化、人機競速</strong>三大獨立頁面、全程中文狀態提醒，以及 23 欄 CSV / JSON 實驗數據匯出。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#demo">▶ 立即在瀏覽器試玩</a>
+        <a class="btn btn-green" href="#benchmark">📊 查看 27,000 次演化實驗數據</a>
+        <a class="btn btn-gold" id="release-link" href="https://github.com/Hhl9999/NeuroRacer/releases/tag/v0.1" target="_blank" rel="noopener">⬇ Release v0.1</a>
+      </div>
+      <div class="badge-row">
+        <span class="pill">網路結構 <strong>11 → 12 → 8 → 4</strong></span>
+        <span class="pill">連線拓撲 <strong>Per-Connection Mask</strong></span>
+        <span class="pill">賽道 <strong>4 條遞進難度＋SDF 路障</strong></span>
+        <span class="pill">桌面介面 <strong>三模式＋即時中文提醒</strong></span>
+        <span class="pill">數據匯出 <strong>23 欄 CSV / JSON</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: Playable Web Demo -->
+    <section id="demo">
+      <div class="sec-head">
+        <h2>瀏覽器即時試玩 Demo（與 Python 版相同演算法）</h2>
+        <p>不用安裝 Python，直接在網頁體驗神經演化、單人駕駛（WASD / 方向鍵）或與演化出的 AI 冠軍同場競速。</p>
+      </div>
+      <div class="card">
+        <div class="demo-toolbar">
+          <div class="btn-group">
+            <button class="tab-btn" data-dmode="solo">1. 單人試玩</button>
+            <button class="tab-btn active-green" data-dmode="evolve">2. AI 演化</button>
+            <button class="tab-btn" data-dmode="race">3. 人機競速</button>
+          </div>
+          <div class="btn-group">
+            <button class="tab-btn active" data-dtrack="0">Track 1: Club</button>
+            <button class="tab-btn" data-dtrack="1">Track 2: Alpine</button>
+          </div>
+          <div class="btn-group">
+            <button class="tab-btn active-green" data-dspeed="1">1x</button>
+            <button class="tab-btn" data-dspeed="5">5x</button>
+            <button class="tab-btn" data-dspeed="0">MAX</button>
+            <button class="tab-btn" id="demo-reset">重置 (R)</button>
+          </div>
+        </div>
+
+        <div class="demo-grid">
+          <div class="canvas-wrap">
+            <canvas id="demo-canvas" width="720" height="480"></canvas>
+            <div id="demo-notice" class="demo-notice">載入中...</div>
+          </div>
+          <div>
+            <div class="demo-stats">
+              <div class="stat-box"><div class="k">目前代數</div><div class="v" id="st-gen">G1</div></div>
+              <div class="stat-box"><div class="k">領先進度</div><div class="v" id="st-prog">0.0%</div></div>
+              <div class="stat-box"><div class="k">最佳適應度</div><div class="v" id="st-best">0</div></div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="brain-canvas" width="380" height="290"></canvas>
+            </div>
+            <p class="demo-hint">
+              橘線＝興奮性正權重、藍線＝抑制性負權重，僅顯示 <code>mask = 1</code> 的啟用連線。<br />
+              完整版桌面程式（60 台車、4 條賽道、中文字體結算卡與 CSV 匯出）請見下方快速安裝。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 3-Page Desktop Screenshots -->
+    <section id="modes">
+      <div class="sec-head">
+        <h2>Python 桌面版三大介面實機展示</h2>
+        <p>使用 <code>pygame-ce</code> 打造，點擊下方按鈕切換查看主大廳與三個獨立頁面截圖。</p>
+      </div>
+      <div class="gallery-tabs">
+        <button class="tab-btn active" data-gallery="lobby">主選單大廳</button>
+        <button class="tab-btn" data-gallery="solo">1. 單人試玩</button>
+        <button class="tab-btn" data-gallery="evolve">2. AI 演化實驗室</button>
+        <button class="tab-btn" data-gallery="race">3. 人機同場競速</button>
+      </div>
+      <div class="gallery-frame">
+        <img id="gallery-img" src="screenshots/lobby.png" alt="NeuroRacer Screenshot" />
+        <div class="gallery-caption">
+          <strong id="gallery-title">主選單大廳（Mode Launcher）</strong>
+          <span id="gallery-desc">開啟即呈現三大介面卡片與 4 條遞進難度賽道選擇，隨時可自由切換或按 Esc 返回。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Benchmark Charts -->
+    <section id="benchmark">
+      <div class="sec-head">
+        <h2>多賽道 × 多種子 50 代演化實驗數據</h2>
+        <p>由 <code>uv run neuroracer --benchmark --tracks 1,2,3 --seeds 1,2,3 --gens 50</code> 實測（共 450 代、27,000 次評估）。滑鼠移至曲線上方可檢視每代詳細數值。</p>
+      </div>
+      <div class="card">
+        <div class="demo-toolbar">
+          <div class="btn-group">
+            <button class="tab-btn active" data-metric="best_fit">最佳適應度</button>
+            <button class="tab-btn" data-metric="best_prog">最高賽道進度 (%)</button>
+            <button class="tab-btn" data-metric="win_rate">族群完賽率 (%)</button>
+            <button class="tab-btn" data-metric="mut_rate">自適應突變率 (%)</button>
+          </div>
+          <a class="btn" href="data/all_runs.csv" download>⬇ 下載原始數據 all_runs.csv</a>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="bench-chart" width="1100" height="340"></canvas>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background:#34d399"></span>Track 1: Club Chicane（中等 · 寬35px · 2路障）</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#fb923c"></span>Track 2: Alpine Switchbacks（困難 · 寬29px · 4路障）</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>Track 3: Monaco Gauntlet（極難 · 寬25px · 6路障）</span>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>賽道</th>
+                <th>難度</th>
+                <th class="num">半寬 / 路障</th>
+                <th class="num">Seed</th>
+                <th class="num">首度完賽</th>
+                <th class="num">最高進度</th>
+                <th class="num">最佳適應度</th>
+                <th class="num">最快圈速</th>
+                <th class="num">最終完賽率</th>
+              </tr>
+            </thead>
+            <tbody id="bench-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Architecture -->
+    <section id="architecture">
+      <div class="sec-head">
+        <h2>沿用 NeuroMario 的核心演化架構</h2>
+        <p>完整保留原版 NeuroMario 的演化數學與基因組結構，將平台跳躍替換為 2D 距離場賽車環境。</p>
+      </div>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <h3>1. 連線遮罩基因組 (Genome)</h3>
+          <p><code>11 → 12 → 8 → 4</code> 前饋網路（<code>tanh</code>），每條突觸附帶二元開關遮罩 <code>m ∈ {0, 1}</code>，讓演化同時最佳化權重與網路拓撲。</p>
+        </div>
+        <div class="arch-card">
+          <h3>2. 神經元級交配 &amp; 拓撲突變</h3>
+          <p>每個神經元整排繼承來自父代 A 或 B 的輸入權重、遮罩與偏置；突變包含高斯權重微調（6% 重置）與連線開關翻轉。</p>
+        </div>
+        <div class="arch-card">
+          <h3>3. 菁英保留 + 自適應突變</h3>
+          <p>前 8% 菁英無損保留、前 40% 進行 k=3 錦標賽選親、4% 隨機新移民；進度停滯時突變率最高自動提升至 3× 協助突破瓶頸。</p>
+        </div>
+        <div class="arch-card">
+          <h3>4. 2D 距離場（SDF）雷射測距</h3>
+          <p>將 Catmull-Rom 樣條賽道與路面路障烘焙為 2px 距離場，碰撞檢查 O(1)，7 道雷射球體追蹤兼具高精度與千幀/秒無頭訓練速度。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Quickstart -->
+    <section id="quickstart">
+      <div class="sec-head">
+        <h2>本地端快速安裝與數據收集（uv Python）</h2>
+        <p>只需安裝 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>，一行指令即可自動建立環境並啟動三介面桌面版或批次實驗。</p>
+      </div>
+      <div class="card">
+        <div class="code-wrap">
+          <button class="copy-btn">複製</button>
+          <pre id="quickstart-code">git clone https://github.com/Hhl9999/NeuroRacer.git
+cd NeuroRacer
+
+# 啟動三介面互動桌面版（主選單大廳：單人試玩 / AI 演化 / 人機競速）
+uv run neuroracer
+
+# 多賽道 × 多種子批次實驗並自動輸出 CSV + JSON
+uv run neuroracer --benchmark --tracks 1,2,3 --seeds 1,2,3 --gens 60 --out data/exp1
+
+# 單條賽道無頭高速訓練（含 2 圈耐久模式）
+uv run neuroracer --headless --track 2 --laps 1 --gens 100 --export data/t2.csv --save champions/t2.json</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      NeuroRacer v0.1 · Built with uv Python, NumPy &amp; pygame-ce · Architecture inspired by <a href="https://github.com/vahmoh/NeuroMario" target="_blank" rel="noopener">NeuroMario</a>
+    </div>
+  </footer>
+
+  <script src="benchmark_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

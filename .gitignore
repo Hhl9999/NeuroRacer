@@ -1,0 +1,16 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local runtime champion saves (keep benchmark datasets & docs!)
+champions/*.json
