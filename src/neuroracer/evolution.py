@@ -1,4 +1,4 @@
-"""evolution.py — Population of agents + neuroevolution loop + rich telemetry export.
+"""evolution.py — Population of agents + NeuroMario neuroevolution loop + rich telemetry export.
 
 Pipeline per generation:
   evaluate (all agents drive simultaneously)
@@ -132,7 +132,7 @@ class GenSummary:
 
 
 class Evolution:
-    """Neuroevolution population manager (elitism, tournament selection, crossover, mutation, immigrants)."""
+    """Neuroevolution population manager faithfully mirroring NeuroMario."""
 
     def __init__(
         self,

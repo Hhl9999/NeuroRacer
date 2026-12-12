@@ -3,7 +3,7 @@
 Pages:
 1. Home Lobby ("home")     — Visual 3-card launcher + track selector
 2. Solo Play ("solo")      — Human single-player practice with countdown, PB & live prompts
-3. AI Evolution ("evolve") — 60-agent neuroevolution lab with live step-by-step alerts
+3. AI Evolution ("evolve") — 60-agent NeuroMario evolution lab with live step-by-step alerts
 4. Human vs AI ("race")    — Head-to-head race vs AI Champion with overtake alerts & result card
 
 Every page provides clear, non-blocking Traditional Chinese status notifications so
@@ -1143,7 +1143,7 @@ class NeuroRacerApp:
         # Hero Title
         hero = self.font_hero.render("NEURORACER  ·  神經演化自駕賽車實驗室", True, C_TEXT)
         sub = self.font_lg.render(
-            "神經演化：權重與連線遮罩拓撲同時演化｜請選擇下方任一頁面開始體驗",
+            "沿用 NeuroMario 神經演化架構（連線遮罩拓撲演化）｜請選擇下方任一頁面開始體驗",
             True,
             C_MUTED,
         )

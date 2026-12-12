@@ -198,7 +198,7 @@ def _run_benchmark(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="neuroracer",
-        description="NeuroRacer — 2D Self-Driving AI trained with neuroevolution",
+        description="NeuroRacer — 2D Self-Driving AI using NeuroMario's neuroevolution architecture",
     )
     parser.add_argument("--track", type=int, default=1, choices=(1, 2, 3, 4), help="Track number (1-4)")
     parser.add_argument(

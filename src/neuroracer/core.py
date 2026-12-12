@@ -1,6 +1,7 @@
 """core.py — Seeded RNG + Neural-Network Genome with evolving topology mask.
 
-Implemented from scratch in Python/NumPy:
+Faithful Python/NumPy port of NeuroMario's js/core.js
+(https://github.com/vahmoh/NeuroMario):
 - Deterministic Mulberry32 PRNG + Box-Muller Gaussian sampling
 - Feed-forward neural network with per-connection on/off binary mask (`m`),
   so evolution modifies BOTH weights/biases AND network topology
@@ -35,13 +36,13 @@ INPUT_NAMES: tuple[str, ...] = (
 OUTPUT_NAMES: tuple[str, ...] = ("LEFT", "RIGHT", "GAS", "BRK")
 NN_LAYERS: tuple[int, ...] = (len(INPUT_NAMES), 12, 8, len(OUTPUT_NAMES))
 
-# Gentle initial output-bias nudge (GAS +0.6 / BRK -0.35)
+# Gentle initial nudge (analogous to NeuroMario's RIGHT +0.6 / LEFT -0.3)
 # so first-generation cars actually accelerate forward instead of sitting still.
 DEFAULT_OUTPUT_BIAS_NUDGE: dict[int, float] = {2: 0.6, 3: -0.35}
 
 
 class RNG:
-    """Deterministic Mulberry32 PRNG (32-bit integer arithmetic) + Box-Muller Gaussian."""
+    """Deterministic Mulberry32 PRNG matching NeuroMario's RNG class."""
 
     def __init__(self, seed: int) -> None:
         self.s: int = (seed & 0xFFFFFFFF) or 1
